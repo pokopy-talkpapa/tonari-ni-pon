@@ -86,10 +86,10 @@ button { font-family:inherit; }
 .slot.fresh { animation:pishi .38s cubic-bezier(.2,1.5,.4,1); }
 .slot.start::after { content:""; position:absolute; left:50%; bottom:2px; width:30%; height:3px; margin-left:-15%; border-radius:3px; background:rgba(255,255,255,.85); }
 /* A：空きは見せない（場所だけ取っておく） */
-.mA .slot:not(.on) { background:transparent; }
+.mB .slot:not(.on) { background:transparent; }
 /* B：薄いマスに数字 */
-.mB .slot:not(.on) { color:rgba(60,36,21,.22); }
-.mB .slot.target { box-shadow:0 0 0 3px var(--gold); animation:glow 1.1s ease-in-out infinite; }
+.mA .slot:not(.on) { color:rgba(60,36,21,.22); }
+.mA .slot.target { box-shadow:0 0 0 3px var(--gold); animation:glow 1.1s ease-in-out infinite; }
 /* C：空き箱だけ */
 .mC .slot:not(.on) { background:#fff !important; border:2px dashed #b9d9d4; }
 .mC .slot.hover { border-color:var(--accent); border-style:solid; }
@@ -113,8 +113,8 @@ button { font-family:inherit; }
 @keyframes bob { 50% { transform:translateY(-6px); } }
 
 .s0 { background:var(--c-orange); } .s1 { background:var(--c-blue); } .s2 { background:var(--c-green); } .s3 { background:var(--c-red); }
-.mA .slot.s0:not(.on), .mA .slot.s1:not(.on), .mA .slot.s2:not(.on), .mA .slot.s3:not(.on) { background:transparent; }
-.mB .slot.s0:not(.on) { background:#fde9d2; } .mB .slot.s1:not(.on) { background:#dcedfc; } .mB .slot.s2:not(.on) { background:#ddf5e1; } .mB .slot.s3:not(.on) { background:#ffe1e1; }
+.mB .slot.s0:not(.on), .mB .slot.s1:not(.on), .mB .slot.s2:not(.on), .mB .slot.s3:not(.on) { background:transparent; }
+.mA .slot.s0:not(.on) { background:#fde9d2; } .mA .slot.s1:not(.on) { background:#dcedfc; } .mA .slot.s2:not(.on) { background:#ddf5e1; } .mA .slot.s3:not(.on) { background:#ffe1e1; }
 
 .fly { position:fixed; z-index:50; border-radius:10px; color:#fff; font-weight:900; display:flex; align-items:center; justify-content:center; font-variant-numeric:tabular-nums; pointer-events:none; box-shadow:0 8px 18px rgba(0,0,0,.22); transition:left .32s ease-in-out, top .32s ease-in-out, width .32s, height .32s, font-size .32s; letter-spacing:-1px; }
 .ghost { position:fixed; z-index:60; pointer-events:none; border-radius:12px; color:#fff; font-weight:900; display:flex; align-items:center; justify-content:center; font-variant-numeric:tabular-nums; box-shadow:0 12px 24px rgba(0,0,0,.25); transform:rotate(-4deg) scale(1.08); letter-spacing:-1px; }
@@ -202,13 +202,16 @@ const STEPS = [
 const CPU_EMOJI = ['🐻','🐰','🦊'];
 const SUIT_COLOR = ['var(--c-orange)','var(--c-blue)','var(--c-green)','var(--c-red)'];
 const MODE_HELP = {
-  A:'<b>A そのまま</b>　出したカードだけが ならぶ。カードを タップ',
-  B:'<b>B マスつき</b>　はじめから マスが見える。おける場所が ひかる。カードを タップ',
+  A:'<b>A マスつき</b>　はじめから マスが見える。おける場所が ひかる。カードを タップ',
+  B:'<b>B そのまま</b>　出したカードだけが ならぶ。カードを タップ',
   C:'<b>C じぶんで おく</b>　あいている マスへ、カードを 指で うごかして おく',
 };
 const LS = 'tonari-ni-pon-v1';
-let save = { step:0, mode:'B', tunnel:false, stars:{} };
+let save = { step:0, mode:'A', tunnel:false, stars:{} };
 try { Object.assign(save, JSON.parse(localStorage.getItem(LS) || '{}')); } catch(e) {}
+// 12/17 A・Bの名前を入れかえた（A＝マスつき）。前に保存した人は1回だけ入れかえる
+try { if (localStorage.getItem(LS) && !save.ab2) save.mode = save.mode === 'A' ? 'B' : save.mode === 'B' ? 'A' : save.mode; } catch(e) {}
+save.ab2 = true;
 const store = () => { try { localStorage.setItem(LS, JSON.stringify(save)); } catch(e) {} };
 
 // ===== 音（Web Audio 合成） =====
@@ -374,7 +377,7 @@ function refresh() {
   }
   const me = G.players[0], myTurn = G.turn === 0 && !G.busy && me.hand.length > 0;
   const canList = myTurn ? playable(me) : [];
-  if (save.mode === 'B') canList.forEach(c => $(`sl-${c.s}-${c.n}`).classList.add('target'));
+  if (save.mode === 'A') canList.forEach(c => $(`sl-${c.s}-${c.n}`).classList.add('target'));
   // 席
   G.players.forEach((p, i) => {
     $('cnt' + i).textContent = p.hand.length;
